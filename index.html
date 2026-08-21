@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de Roles — Agus</title>
+<style>
+  :root{
+    --bg:#eef0f3;
+    --paper:#ffffff;
+    --ink:#12151a;
+    --muted:#5b6270;
+    --navy:#0f2540;
+    --navy-dark:#0a1826;
+    --orange:#ff5a2b;
+    --orange-light:#ffe4d8;
+    --teal:#0e7c86;
+    --teal-light:#dcf1f2;
+    --green:#12a37c;
+    --green-light:#dcf5ec;
+    --line:#dfe2e8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  header.hero{
+    background:linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, #142d4d 100%);
+    color:#f6f7f9;
+    padding:48px 24px 40px;
+    text-align:center;
+  }
+  header.hero .eyebrow{
+    display:inline-block;
+    background:var(--orange);
+    color:#fff;
+    font-size:0.72rem;
+    font-weight:800;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    padding:5px 14px;
+    border-radius:4px;
+    margin-bottom:14px;
+  }
+  header.hero h1{
+    font-size:2.3rem;
+    font-weight:800;
+    margin:0 0 10px;
+    letter-spacing:-0.5px;
+    text-transform:uppercase;
+  }
+  header.hero p{
+    max-width:660px;
+    margin:0 auto;
+    opacity:0.85;
+    font-size:1.02rem;
+  }
+
+  .wrap{ max-width:980px; margin:32px auto 60px; padding:0 20px; }
+
+  .panel{
+    background:var(--paper);
+    border-radius:10px;
+    padding:28px 30px;
+    box-shadow:0 6px 24px rgba(15,25,40,0.08);
+    border:1px solid var(--line);
+    margin-bottom:24px;
+  }
+  .panel h2{
+    margin:0 0 14px;
+    color:var(--navy);
+    font-size:1.35rem;
+    font-weight:800;
+  }
+  .panel p{ margin:0 0 12px; font-size:0.97rem; }
+  .panel p:last-child{ margin-bottom:0; }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px; }
+  @media (max-width:680px){ .grid2{ grid-template-columns:1fr; } }
+  .mini-card{
+    background:#f7f8fa;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:16px 18px;
+  }
+  .mini-card h3{
+    margin:0 0 8px;
+    font-size:0.85rem;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--orange);
+    font-weight:800;
+  }
+  .mini-card p{ margin:0; font-size:0.92rem; color:var(--muted); }
+  .mini-card p + p{ margin-top:8px; }
+  .mini-card strong{ color:var(--ink); }
+
+  /* filter nav */
+  .filter-nav{
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    padding:14px 0 10px;
+    margin-bottom:8px;
+  }
+  .filter-inner{
+    max-width:980px; margin:0 auto; padding:0 20px;
+    display:flex; gap:8px; flex-wrap:wrap;
+    background:var(--paper);
+    border-radius:10px;
+    border:1px solid var(--line);
+    box-shadow:0 6px 20px rgba(15,25,40,0.08);
+    padding:12px 16px;
+  }
+  .filter-btn{
+    border:none; cursor:pointer;
+    background:#f1f2f5;
+    color:var(--navy);
+    font-size:0.8rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.5px;
+    padding:8px 14px; border-radius:20px;
+    transition:background 0.15s, color 0.15s;
+  }
+  .filter-btn.active{ background:var(--navy); color:#fff; }
+  .filter-btn[data-area="comercial"].active{ background:var(--orange); }
+  .filter-btn[data-area="operaciones"].active{ background:var(--teal); }
+  .filter-btn[data-area="rrhh"].active{ background:var(--green); }
+
+  .area-title{
+    margin:34px 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .area-title .dot{ width:14px; height:14px; border-radius:3px; }
+  .area-title h2{
+    margin:0; font-size:1.1rem; font-weight:800;
+    text-transform:uppercase; letter-spacing:1px;
+    color:var(--navy);
+  }
+  .area-comercial .dot{ background:var(--orange); }
+  .area-operaciones .dot{ background:var(--teal); }
+  .area-rrhh .dot{ background:var(--green); }
+
+  .role-card{
+    background:var(--paper);
+    border-radius:10px;
+    border:1px solid var(--line);
+    box-shadow:0 4px 16px rgba(15,25,40,0.06);
+    margin-bottom:18px;
+    overflow:hidden;
+  }
+  .role-card.comercial{ border-left:5px solid var(--orange); }
+  .role-card.operaciones{ border-left:5px solid var(--teal); }
+  .role-card.rrhh{ border-left:5px solid var(--green); }
+
+  .role-head{ padding:20px 24px 10px; }
+  .role-head .badge-top{
+    display:inline-block;
+    font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+    padding:3px 10px; border-radius:4px; margin-bottom:10px;
+  }
+  .comercial .badge-top{ background:var(--orange-light); color:#b5401c; }
+  .operaciones .badge-top{ background:var(--teal-light); color:var(--teal); }
+  .rrhh .badge-top{ background:var(--green-light); color:var(--green); }
+
+  .role-head h3{ margin:0 0 6px; font-size:1.3rem; font-weight:800; color:var(--navy); }
+  .role-tagline{ color:var(--muted); font-size:0.96rem; font-style:italic; margin:0 0 14px; }
+
+  .badges{ display:flex; flex-wrap:wrap; gap:8px; padding:0 24px 18px; }
+  .pill{
+    font-size:0.78rem; font-weight:700;
+    padding:5px 12px; border-radius:20px;
+    background:#eef0f3; color:var(--navy);
+    border:1px solid var(--line);
+  }
+
+  .role-body{ padding:4px 24px 22px; border-top:1px dashed var(--line); margin-top:4px; }
+  .role-section{ margin-top:16px; }
+  .role-section h4{
+    margin:0 0 8px;
+    font-size:0.78rem; text-transform:uppercase; letter-spacing:0.8px;
+    color:var(--muted); font-weight:800;
+  }
+  .role-section p{ margin:0; font-size:0.94rem; }
+
+  .skill-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .skill-tag{
+    font-size:0.78rem; font-weight:600;
+    background:var(--navy); color:#fff;
+    padding:4px 10px; border-radius:4px;
+  }
+
+  .salary-box{
+    display:flex; gap:14px; flex-wrap:wrap; margin-top:8px;
+  }
+  .salary-item{
+    background:#f7f8fa; border:1px solid var(--line); border-radius:8px;
+    padding:10px 14px; flex:1; min-width:160px;
+  }
+  .salary-item .label{ font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; font-weight:700; }
+  .salary-item .value{ font-size:1.05rem; font-weight:800; color:var(--navy); margin-top:2px; }
+
+  .links-list{ list-style:none; padding:0; margin:6px 0 0; }
+  .links-list li{ margin-bottom:6px; font-size:0.92rem; }
+  .links-list a{ color:var(--orange); text-decoration:none; font-weight:600; }
+  .links-list a:hover{ text-decoration:underline; }
+
+  footer{
+    text-align:center; padding:20px 20px 50px;
+    color:var(--muted); font-size:0.82rem;
+  }
+  .disclaimer{
+    max-width:700px; margin:30px auto 0; text-align:left;
+    background:#f7f8fa; border:1px solid var(--line); border-radius:8px;
+    padding:14px 18px; font-size:0.85rem; color:var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="eyebrow">Taller de roles · 21/08/2026</span>
+  <h1>🧭 Mapa de Roles para Agus</h1>
+  <p>Un abanico de posiciones en Comercial, Operaciones y RR.HH. conectadas con las habilidades que ya identificamos en los Módulos 1 y 2 — con panorama de mercado, condiciones frecuentes y salarios realistas para alguien que arranca desde cero en lo digital, viviendo en Europa.</p>
+</header>
+
+<div class="wrap">
+
+  <div class="panel">
+    <h2>Panorama de mercado — Europa, 2026</h2>
+    <p>El trabajo remoto e híbrido en Europa se estabilizó en niveles altos: cerca de 1 de cada 5 trabajadores europeos trabaja al menos parte del tiempo desde casa, y el norte/oeste de Europa —Países Bajos incluido— lidera esa tendencia por infraestructura digital y cultura de flexibilidad. Las empresas que ofrecen flexibilidad reciben más postulaciones, así que hay terreno fértil para buscar full remoto.</p>
+    <p>Un cambio importante para tu búsqueda: cada vez más empresas contratan a través de plataformas de <strong>Employer of Record (EOR)</strong> — Deel, Remote.com, Oyster, Multiplier. Esto significa que una empresa en EE.UU., Reino Unido o cualquier otro país puede contratarte en blanco, viviendo en Países Bajos, sin tener oficina local acá. Te amplía muchísimo el universo de empresas a las que podés postularte sin necesidad de mudarte ni de que la empresa tenga sede en Europa.</p>
+    <div class="grid2">
+      <div class="mini-card">
+        <h3>Loondienst (relación de dependencia)</h3>
+        <p>Contrato laboral clásico neerlandés. Vacaciones y baja por enfermedad pagas, más estabilidad. Es la modalidad más común para los roles de este mapeo, y la más alineada con lo que valorás vos: legalidad y previsibilidad.</p>
+      </div>
+      <div class="mini-card">
+        <h3>ZZP / Freelance</h3>
+        <p>Facturás como autónomo. Se gana 20–40% más en bruto, pero vacaciones y enfermedad corren por tu cuenta. Desde 2026 hay nueva normativa neerlandesa (Wet Verduidelijking Beoordeling Arbeidsrelaties) que aclara cuándo una empresa <strong>tiene</strong> que contratarte en relación de dependencia en vez de como freelance — así que este año se están reordenando muchas posiciones.</p>
+      </div>
+    </div>
+    <p style="margin-top:14px;">Con esto en mente, el mapeo de abajo prioriza roles que normalmente se contratan en loondienst o vía EOR — no changas freelance sueltas.</p>
+  </div>
+
+  <div class="filter-nav">
+    <div class="filter-inner">
+      <button class="filter-btn active" data-area="todas">Todas</button>
+      <button class="filter-btn" data-area="comercial">Comercial</button>
+      <button class="filter-btn" data-area="operaciones">Operaciones</button>
+      <button class="filter-btn" data-area="rrhh">RR.HH.</button>
+    </div>
+  </div>
+
+  <!-- ÁREA COMERCIAL -->
+  <div class="area-title area-comercial"><span class="dot"></span><h2>Comercial</h2></div>
+
+  <div class="role-card comercial" data-area="comercial">
+    <div class="role-head">
+      <span class="badge-top">Prioridad #1 · confirmado en la llamada</span>
+      <h3>Customer Success Manager (CSM)</h3>
+      <p class="role-tagline">Sos la persona de confianza del cliente después de la venta: resolvés problemas, lo ayudás a sacarle jugo al producto y hacés que siga renovando.</p>
+    </div>
+    <div class="badges">
+      <span class="pill">🏠 Remoto / híbrido</span>
+      <span class="pill">📄 Loondienst</span>
+      <span class="pill">💶 €38k–€48k entry</span>
+    </div>
+    <div class="role-body">
+      <div class="role-section">
+        <h4>Por qué te queda</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Oratoria</span>
+          <span class="skill-tag">Lectura de personas</span>
+          <span class="skill-tag">Calmar gente alterada</span>
+          <span class="skill-tag">Generar confianza</span>
+          <span class="skill-tag">Enseñar</span>
+          <span class="skill-tag">Resolución de conflictos</span>
+        </div>
+        <p style="margin-top:10px;">Es guiar un tour, pero el "tour" es la relación del cliente con el producto. Vos mismo lo escribiste en tu Ikigai: "Customer Success" apareció solo, sin que nadie te lo sugiriera.</p>
+      </div>
+      <div class="role-section">
+        <h4>Rubro / tipo de empresas</h4>
+        <p>Empresas de producto SaaS B2B (software por suscripción), sobre todo modelo "marca blanca" (mismo producto, distintos clientes). Con hubs fuertes en Países Bajos/Europa: Personio, Mollie, Bynder, HubSpot, Zendesk, Miro, entre muchas otras.</p>
+      </div>
+      <div class="role-section">
+        <h4>Condiciones frecuentes</h4>
+        <p>Remoto o híbrido (2 días de oficina es lo típico) según la empresa. Casi siempre en relación de dependencia. En empresas más chicas aparecen posiciones de "CS interim" freelance, pero no es lo más común.</p>
+      </div>
+      <div class="role-section">
+        <h4>Salario realista (bruto/año)</h4>
+        <div class="salary-box">
+          <div class="salary-item"><div class="label">Entry (0–2 años)</div><div class="value">€38.000 – €48.000</div></div>
+          <div class="salary-item"><div class="label">Con 2–4 años</div><div class="value">€50.000 – €65.000</div></div>
+        </div>
+        <p style="margin-top:8px; color:var(--muted); font-size:0.85rem;">Los promedios de mercado en NL rondan €55k–€66k, pero incluyen gente con más experiencia — el número de entrada real es más bajo.</p>
+      </div>
+      <div class="role-section">
+        <h4>Dónde investigar más</h4>
+        <ul class="links-list">
+          <li><a href="https://www.linkedin.com/jobs/customer-success-manager-jobs-netherlands/" target="_blank">LinkedIn Jobs — "Customer Success Manager" + Netherlands/Remote</a></li>
+          <li><a href="https://gaingrowretain.com/" target="_blank">Gain Grow Retain — comunidad de referencia de Customer Success</a></li>
+          <li><a href="https://www.remoterocketship.com/country/netherlands/jobs/customer-success-manager/" target="_blank">Remote Rocketship — CSM roles remotos en NL</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-card comercial" data-area="comercial">
+    <div class="role-head">
+      <span class="badge-top">Meta de mediano plazo</span>
+      <h3>Account Manager (retención y expansión)</h3>
+      <p class="role-tagline">Mantenés y hacés crecer relaciones con clientes que ya son clientes — sin salir a cazar clientes nuevos.</p>
+    </div>
+    <div class="badges">
+      <span class="pill">🏠 Remoto / híbrido</span>
+      <span class="pill">📄 Loondienst</span>
+      <span class="pill">💶 €55k–€80k con experiencia</span>
+    </div>
+    <div class="role-body">
+      <div class="role-section">
+        <h4>Por qué te queda</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Oratoria</span>
+          <span class="skill-tag">Persuasión</span>
+          <span class="skill-tag">Lectura de personas</span>
+          <span class="skill-tag">Disciplina (pipeline)</span>
+        </div>
+        <p style="margin-top:10px;">Comparte las mismas fortalezas que CSM, con algo más de negociación/upsell — pero sin la presión de cold-calling que ya descartamos en la llamada del 19/08.</p>
+      </div>
+      <div class="role-section">
+        <h4>Rubro / tipo de empresas</h4>
+        <p>Las mismas empresas SaaS que CSM, y también travel-tech (gestión de cuentas de partners/proveedores).</p>
+      </div>
+      <div class="role-section">
+        <h4>Condiciones frecuentes</h4>
+        <p>Sueldo base + bono por retención/expansión (variable bastante más chico que el de un vendedor de adquisición). Casi siempre loondienst.</p>
+      </div>
+      <div class="role-section">
+        <h4>Salario realista (bruto/año)</h4>
+        <div class="salary-box">
+          <div class="salary-item"><div class="label">Con 3+ años</div><div class="value">€55.000 – €80.000 + bonus</div></div>
+        </div>
+        <p style="margin-top:8px; color:var(--muted); font-size:0.85rem;">No suele ser un rol de entrada — mejor pensarlo como progresión natural después de un año o dos en Customer Success.</p>
+      </div>
+      <div class="role-section">
+        <h4>Dónde investigar más</h4>
+        <ul class="links-list">
+          <li><a href="https://www.repvue.com/salaries/account-manager/NL" target="_blank">RepVue — comparar compensación de roles comerciales en NL</a></li>
+          <li><a href="https://www.remoterocketship.com/country/netherlands/jobs/account-manager/" target="_blank">Remote Rocketship — Account Manager roles NL</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-card comercial" data-area="comercial">
+    <div class="role-head">
+      <span class="badge-top">Puerta de entrada accesible</span>
+      <h3>Community Manager (producto o travel-tech)</h3>
+      <p class="role-tagline">Sos la cara pública de una marca: construís y cuidás una comunidad de usuarios o viajeros en redes, foros y eventos.</p>
+    </div>
+    <div class="badges">
+      <span class="pill">🏠 Remoto frecuente</span>
+      <span class="pill">📄 Loondienst / a veces freelance inicial</span>
+      <span class="pill">💶 €35k–€45k entry</span>
+    </div>
+    <div class="role-body">
+      <div class="role-section">
+        <h4>Por qué te queda</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Carisma</span>
+          <span class="skill-tag">Ambientes positivos en grupo</span>
+          <span class="skill-tag">Storytelling</span>
+          <span class="skill-tag">Diplomacia</span>
+        </div>
+        <p style="margin-top:10px;">Es literalmente lo que ya hacés con un grupo de 30 turistas desconocidos — generar buena onda y que nadie se pelee aunque se toquen temas sensibles — pero online.</p>
+      </div>
+      <div class="role-section">
+        <h4>Rubro / tipo de empresas</h4>
+        <p>Travel-tech (GetYourGuide, Withlocals, Tiqets), plataformas de producto con comunidad activa de usuarios, marcas D2C.</p>
+      </div>
+      <div class="role-section">
+        <h4>Condiciones frecuentes</h4>
+        <p>Remoto frecuente. Salarios más bajos que CS/AM. Algunas posiciones arrancan part-time o freelance antes de pasar a planta.</p>
+      </div>
+      <div class="role-section">
+        <h4>Salario realista (bruto/año)</h4>
+        <div class="salary-box">
+          <div class="salary-item"><div class="label">Junior</div><div class="value">€35.000 – €45.000</div></div>
+          <div class="salary-item"><div class="label">Remoto Europa (promedio)</div><div class="value">≈ €51.800</div></div>
+        </div>
+      </div>
+      <div class="role-section">
+        <h4>Dónde investigar más</h4>
+        <ul class="links-list">
+          <li><a href="https://www.getyourguide.careers/" target="_blank">GetYourGuide Careers</a></li>
+          <li><a href="https://www.remoterocketship.com/country/europe/jobs/community-manager/" target="_blank">Remote Rocketship — Community Manager Europa</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA OPERACIONES -->
+  <div class="area-title area-operaciones"><span class="dot"></span><h2>Operaciones</h2></div>
+
+  <div class="role-card operaciones" data-area="operaciones">
+    <div class="role-head">
+      <span class="badge-top">Puerta de entrada muy accesible</span>
+      <h3>Onboarding / Implementation Specialist (SaaS)</h3>
+      <p class="role-tagline">Guiás a un cliente nuevo en sus primeras semanas con el producto para que lo adopte bien. Es hacer de guía, pero de un software.</p>
+    </div>
+    <div class="badges">
+      <span class="pill">🏠 Remoto / híbrido</span>
+      <span class="pill">📄 Loondienst</span>
+      <span class="pill">💶 €32k–€42k entry</span>
+    </div>
+    <div class="role-body">
+      <div class="role-section">
+        <h4>Por qué te queda</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Enseñar paso a paso</span>
+          <span class="skill-tag">Simplificar lo complejo</span>
+          <span class="skill-tag">Paciencia</span>
+          <span class="skill-tag">Calmar ansiedad del otro</span>
+        </div>
+        <p style="margin-top:10px;">Este rol valora la capacidad de explicar por sobre la experiencia técnica previa — es de los mejores puntos de entrada al mundo SaaS sin currículum digital todavía.</p>
+      </div>
+      <div class="role-section">
+        <h4>Rubro / tipo de empresas</h4>
+        <p>Empresas SaaS medianas/grandes con procesos de onboarding formal para clientes nuevos.</p>
+      </div>
+      <div class="role-section">
+        <h4>Condiciones frecuentes</h4>
+        <p>Remoto/híbrido, mayoritariamente en relación de dependencia.</p>
+      </div>
+      <div class="role-section">
+        <h4>Salario realista (bruto/año)</h4>
+        <div class="salary-box">
+          <div class="salary-item"><div class="label">Entry</div><div class="value">€32.000 – €42.000</div></div>
+          <div class="salary-item"><div class="label">Con experiencia</div><div class="value">Hasta €50.000</div></div>
+        </div>
+      </div>
+      <div class="role-section">
+        <h4>Dónde investigar más</h4>
+        <ul class="links-list">
+          <li><a href="https://www.remoterocketship.com/country/europe/jobs/onboarding-specialist/" target="_blank">Remote Rocketship — Onboarding Specialist Europa</a></li>
+          <li><a href="https://www.linkedin.com/jobs/implementation-specialist-jobs-netherlands/" target="_blank">LinkedIn Jobs — "Implementation Specialist" + Netherlands/Remote</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-card operaciones" data-area="operaciones">
+    <div class="role-head">
+      <span class="badge-top">Aprovecha tu experiencia real</span>
+      <h3>Vendor / Partner Ops (marketplace de viajes)</h3>
+      <p class="role-tagline">Del otro lado del mostrador: en vez de ser guía, coordinás y das soporte a la red de guías/proveedores de una plataforma de turismo.</p>
+    </div>
+    <div class="badges">
+      <span class="pill">🏢 Híbrido más común</span>
+      <span class="pill">📄 Loondienst</span>
+      <span class="pill">💶 €35k–€45k entry</span>
+    </div>
+    <div class="role-body">
+      <div class="role-section">
+        <h4>Por qué te queda</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Conocimiento del negocio (fuiste guía)</span>
+          <span class="skill-tag">Empatía con el proveedor</span>
+          <span class="skill-tag">Resolución de conflictos</span>
+        </div>
+        <p style="margin-top:10px;">Nadie entiende mejor qué necesita un guía freelance que alguien que fue guía freelance. Es una ventaja competitiva real frente a otros candidatos.</p>
+      </div>
+      <div class="role-section">
+        <h4>Rubro / tipo de empresas</h4>
+        <p>GetYourGuide, Withlocals, Klook, Tiqets, Booking Experiences — todas con oficina u operación fuerte en Ámsterdam.</p>
+      </div>
+      <div class="role-section">
+        <h4>Condiciones frecuentes</h4>
+        <p>Suele requerir algo de contacto con la oficina local, por eso híbrido es más frecuente que 100% remoto. Loondienst.</p>
+      </div>
+      <div class="role-section">
+        <h4>Salario realista (bruto/año)</h4>
+        <div class="salary-box">
+          <div class="salary-item"><div class="label">Entry</div><div class="value">€35.000 – €45.000</div></div>
+        </div>
+      </div>
+      <div class="role-section">
+        <h4>Dónde investigar más</h4>
+        <ul class="links-list">
+          <li><a href="https://www.getyourguide.careers/" target="_blank">GetYourGuide Careers (Amsterdam)</a></li>
+          <li><a href="https://www.remoterocketship.com/country/europe/jobs/supply-chain/" target="_blank">Remote Rocketship — roles de operaciones/supply Europa</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA RR.HH. -->
+  <div class="area-title area-rrhh"><span class="dot"></span><h2>RR.HH.</h2></div>
+
+  <div class="role-card rrhh" data-area="rrhh">
+    <div class="role-head">
+      <span class="badge-top">Paralelo directo con la Caja de Jubilaciones</span>
+      <h3>Talent Acquisition / Recruiter</h3>
+      <p class="role-tagline">Sos la puerta de entrada de alguien a una nueva etapa de su vida laboral — el mismo rol emocional que tenías iniciando trámites jubilatorios, pero con un trabajo nuevo en vez de una jubilación.</p>
+    </div>
+    <div class="badges">
+      <span class="pill">🏠 Remoto muy común</span>
+      <span class="pill">📄 Loondienst / a veces comisión</span>
+      <span class="pill">💶 €28k–€38k entry</span>
+    </div>
+    <div class="role-body">
+      <div class="role-section">
+        <h4>Por qué te queda</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Leer personas</span>
+          <span class="skill-tag">Generar confianza rápido</span>
+          <span class="skill-tag">Explicar procesos con claridad</span>
+          <span class="skill-tag">Manejar expectativa/ansiedad ajena</span>
+        </div>
+        <p style="margin-top:10px;">El paralelo con la Caja de Jubilaciones es casi literal: ahí eras la puerta de entrada a una nueva etapa de vida, acá serías la puerta de entrada a un nuevo trabajo. Mismo rol emocional, distinto trámite.</p>
+      </div>
+      <div class="role-section">
+        <h4>Rubro / tipo de empresas</h4>
+        <p>Agencias de reclutamiento (como Kodo), áreas de RR.HH. in-house de empresas medianas/grandes, RPO (Recruitment Process Outsourcing).</p>
+      </div>
+      <div class="role-section">
+        <h4>Condiciones frecuentes</h4>
+        <p>Remoto muy frecuente, sobre todo en agencias. Loondienst en empresas in-house; en agencias boutique a veces hay esquema de comisión.</p>
+      </div>
+      <div class="role-section">
+        <h4>Salario realista (bruto/año)</h4>
+        <div class="salary-box">
+          <div class="salary-item"><div class="label">Entry / sourcer</div><div class="value">€28.000 – €38.000</div></div>
+          <div class="salary-item"><div class="label">Con 2–3 años</div><div class="value">€40.000 – €55.000</div></div>
+        </div>
+      </div>
+      <div class="role-section">
+        <h4>Dónde investigar más</h4>
+        <ul class="links-list">
+          <li><a href="https://www.remoterocketship.com/country/europe/jobs/talent-acquisition/" target="_blank">Remote Rocketship — Talent Acquisition Europa</a></li>
+          <li><a href="https://www.linkedin.com/jobs/recruiter-jobs-netherlands/" target="_blank">LinkedIn Jobs — "Recruiter" + Netherlands/Remote</a></li>
+          <li>Cande te puede mostrar cómo se ve el rol desde adentro — dato de color, no hace falta buscarlo en Google.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="role-card rrhh" data-area="rrhh">
+    <div class="role-head">
+      <span class="badge-top">Conecta directo con tu Ikigai</span>
+      <h3>L&D Specialist / Corporate Trainer / Facilitador</h3>
+      <p class="role-tagline">Diseñás y dictás capacitaciones dentro de una empresa — la versión corporativa de explicarle algo a un grupo de turistas.</p>
+    </div>
+    <div class="badges">
+      <span class="pill">🏠 Híbrido / remoto según empresa</span>
+      <span class="pill">📄 Loondienst / freelance por proyecto</span>
+      <span class="pill">💶 €35k–€45k entry</span>
+    </div>
+    <div class="role-body">
+      <div class="role-section">
+        <h4>Por qué te queda</h4>
+        <div class="skill-tags">
+          <span class="skill-tag">Oratoria</span>
+          <span class="skill-tag">Simplificar para audiencias distintas</span>
+          <span class="skill-tag">Ambientes positivos en grupo</span>
+          <span class="skill-tag">Disciplina para preparar contenido</span>
+        </div>
+        <p style="margin-top:10px;">"Docencia" y "Capacitaciones corporativas" aparecieron en tu propio Ikigai, sin que te lo sugiriéramos. Este es el rol que le pone nombre a eso.</p>
+      </div>
+      <div class="role-section">
+        <h4>Rubro / tipo de empresas</h4>
+        <p>Equipos de L&D/People de empresas medianas-grandes, consultoras de capacitación, EdTech corporativo (por ejemplo, GoodHabitz, empresa neerlandesa de e-learning de soft skills).</p>
+      </div>
+      <div class="role-section">
+        <h4>Condiciones frecuentes</h4>
+        <p>Híbrido o remoto según la empresa. Loondienst mayoritario, aunque también hay facilitadores freelance que cobran por proyecto/taller.</p>
+      </div>
+      <div class="role-section">
+        <h4>Salario realista (bruto/año)</h4>
+        <div class="salary-box">
+          <div class="salary-item"><div class="label">Entry (Training Coordinator)</div><div class="value">€35.000 – €45.000</div></div>
+          <div class="salary-item"><div class="label">L&D Specialist con experiencia</div><div class="value">€50.000 – €65.000</div></div>
+        </div>
+      </div>
+      <div class="role-section">
+        <h4>Dónde investigar más</h4>
+        <ul class="links-list">
+          <li><a href="https://www.td.org/" target="_blank">ATD (Association for Talent Development) — referencia global de L&D</a></li>
+          <li><a href="https://www.remoterocketship.com/country/europe/jobs/learning-and-development/" target="_blank">Remote Rocketship — L&D roles Europa</a></li>
+          <li><a href="https://www.goodhabitz.com/careers" target="_blank">GoodHabitz Careers</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    Los salarios son estimaciones brutas anuales orientativas, armadas con datos públicos de mercado (Países Bajos y Europa, 2026). Varían según empresa, ciudad, tamaño de la organización y nivel de experiencia real — usalos para tener una referencia, no como una promesa. La idea de este mapa es acotar el abanico en la sesión del 21/08, no cerrar una decisión definitiva todavía.
+  </div>
+
+</div>
+
+<footer>Brújula Vocacional · Mapa de Roles — armado para la sesión del 21/08/2026</footer>
+
+<script>
+  const buttons = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.role-card');
+  const areaTitles = document.querySelectorAll('.area-title');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const area = btn.dataset.area;
+      cards.forEach(card => {
+        card.style.display = (area === 'todas' || card.dataset.area === area) ? '' : 'none';
+      });
+      areaTitles.forEach(t => {
+        const match = area === 'todas' || t.classList.contains('area-' + area);
+        t.style.display = match ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
